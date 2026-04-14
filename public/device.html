@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Device Client</title>
+    <!-- PWA: Add to Home Screen support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Device Monitor">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="/css/device.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📱 Device Client</h1>
+            <div class="status">
+                <span id="serverStatus" class="status-indicator">●</span>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </header>
+
+        <main>
+            <!-- iOS Certificate Trust Banner - shown only on HTTPS with untrusted cert -->
+            <div id="certTrustBanner" class="cert-trust-banner" style="display:none;">
+                <h3>⚠️ Korak 1: Instaliraj certifikat</h3>
+                <p>Safari blokira kameru bez pouzdanog certifikata. Uradi ovo <strong>jednom</strong>:</p>
+                <ol style="text-align:left; margin: 10px 0; padding-left: 20px;">
+                    <li>Klikni dugme ispod → preuzmi certifikat</li>
+                    <li>Idi na <strong>Postavke → Profil preuzet</strong> → Instaliraj</li>
+                    <li>Idi na <strong>Postavke → Općenito → O uređaju → Pouzdanost certifikata</strong></li>
+                    <li>Uključi puni trust za ovaj certifikat</li>
+                    <li>Vrati se ovdje i osvježi stranicu</li>
+                </ol>
+                <a id="certDownloadBtn" href="/cert" class="btn btn-primary" style="display:inline-block; text-decoration:none; margin-bottom:8px;">📥 Preuzmi certifikat</a>
+                <p><small>Nakon instalacije osvježi stranicu - više nećeš vidjeti ovo upozorenje.</small></p>
+            </div>
+
+            <div class="device-setup" id="deviceSetup">
+                <h2>Register This Device</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="deviceName">Device Name:</label>
+                        <input type="text" id="deviceName" required placeholder="My iPhone 13">
+                    </div>
+                    <div class="form-group">
+                        <label for="deviceType">Device Type:</label>
+                        <select id="deviceType" required>
+                            <option value="mobile">Mobile Phone</option>
+                            <option value="tablet">Tablet</option>
+                            <option value="desktop">Desktop</option>
+                            <option value="laptop">Laptop</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Connect to Server</button>
+                </form>
+            </div>
+
+            <div class="device-active" id="deviceActive" style="display: none;">
+                <div class="info-card">
+                    <h2>✅ Device Connected</h2>
+                    <p><strong>Device ID:</strong> <span id="deviceId">-</span></p>
+                    <p><strong>Name:</strong> <span id="connectedDeviceName">-</span></p>
+                    <p><strong>Status:</strong> <span id="connectionStatus">Waiting for controller...</span></p>
+                </div>
+
+                <div class="start-sharing-card" id="startSharingCard" style="display: none;">
+                    <h3 id="sharingCardTitle">🚀 Ready to Share!</h3>
+                    <p id="sharingCardText">Click the button below to allow Camera &amp; Microphone</p>
+                    <button id="startSharingBtn" class="btn btn-primary btn-large">
+                        📱 Allow Camera &amp; Microphone
+                    </button>
+                    <div class="ios-help">
+                        <p id="iosHelpText"><small>📱 <strong>iOS:</strong> You'll see 2 popups - Click "Allow" on both!</small></p>
+                    </div>
+                    <div class="chrome-ios-warning" id="chromeIOSWarning" style="display: none; background: #ff9800; padding: 10px; border-radius: 5px; margin-top: 10px;">
+                        <p style="margin: 0; color: white;"><strong>⚠️ Chrome Detected!</strong></p>
+                        <p style="margin: 5px 0 0 0; color: white; font-size: 13px;">For best results, use <strong>Safari</strong> browser on iOS!</p>
+                    </div>
+                    <!-- Shown when permissions were denied - reset instructions -->
+                    <div id="deniedHelpBox" style="display:none; background:#fee2e2; border:2px solid #ef4444; border-radius:10px; padding:15px; margin-top:12px; text-align:left;">
+                        <strong style="color:#b91c1c;">❌ Permissions blocked!</strong>
+                        <p style="margin:8px 0 4px;">Safari zapamtio odbijanje. Reset u Postavkama:</p>
+                        <ol style="padding-left:18px; font-size:13px; line-height:1.8;">
+                            <li>Zatvori Safari</li>
+                            <li><strong>Postavke → Safari → Kamera</strong> → "Pitaj" ili "Dozvoli"</li>
+                            <li><strong>Postavke → Safari → Mikrofon</strong> → "Pitaj" ili "Dozvoli"</li>
+                            <li>Ponovo otvori ovaj link</li>
+                        </ol>
+                        <p style="font-size:12px; color:#7f1d1d; margin-top:6px;">ILI: Postavke → Safari → Napredno → Podaci web stranica → obriši ovaj sajt</p>
+                    </div>
+                </div>
+
+                <div class="permissions-card">
+                    <h3>🔒 Required Permissions</h3>
+                    <div class="permission-item">
+                        <span>📱 Screen Sharing</span>
+                        <span id="screenPermStatus" class="perm-status">Not requested</span>
+                    </div>
+                    <div class="permission-item">
+                        <span>🎤 Microphone</span>
+                        <span id="micPermStatus" class="perm-status">Not requested</span>
+                    </div>
+                    <div class="permission-item">
+                        <span>📷 Camera</span>
+                        <span id="cameraPermStatus" class="perm-status">Not requested</span>
+                    </div>
+                </div>
+
+                <!-- Diagnostics box -->
+                <div id="diagBox" style="background:#f1f5f9; border-radius:10px; padding:12px; margin-top:12px; font-size:12px; color:#334155;">
+                    <strong>🔍 Diagnostics:</strong>
+                    <span id="diagInfo">loading...</span>
+                </div>
+
+                <div class="activity-log">
+                    <h3>Activity Log</h3>
+                    <div id="activityLog">
+                        <p class="log-entry">Device registered successfully</p>
+                    </div>
+                </div>
+
+                <button id="disconnectDeviceBtn" class="btn btn-danger">Disconnect & Forget Device</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            const isSecure = window.isSecureContext;
+            const hasMD = !!(navigator.mediaDevices);
+            const hasGUM = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+            const ua = navigator.userAgent;
+            const isSafari = /Safari/.test(ua) && !/Chrome/.test(ua) && !/CriOS/.test(ua);
+            const isChromeiOS = /CriOS/.test(ua);
+            const browser = isChromeiOS ? 'Chrome iOS' : (isSafari ? 'Safari' : 'Other');
+
+            // Show diag info
+            const diag = document.getElementById('diagInfo');
+            if (diag) {
+                diag.innerHTML = ` SecureCtx: <b>${isSecure}</b> | Browser: <b>${browser}</b> | mediaDevices: <b>${hasMD}</b> | getUserMedia: <b>${hasGUM}</b>`;
+            }
+
+            // Show cert banner if not secure context
+            if (!isSecure || !hasGUM) {
+                document.getElementById('certTrustBanner').style.display = 'block';
+            }
+
+            // Update cert download link
+            const certBtn = document.getElementById('certDownloadBtn');
+            if (certBtn) {
+                certBtn.href = window.location.origin + '/cert';
+            }
+        })();
+    </script>
+    </script>
+    <script src="/js/device.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Control Center</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎛️ Device Control Center</h1>
+            <div class="status">
+                <span id="serverStatus" class="status-indicator">●</span>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </header>
+
+        <div class="network-info" id="networkInfo" style="display: none;">
+            <div class="info-box">
+                <strong>📱 Connect Device:</strong>
+                <div id="deviceUrl"></div>
+                <button id="copyUrlBtn" class="btn-small">Copy URL</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Device List Sidebar -->
+            <aside class="device-list">
+                <h2>Connected Devices</h2>
+                <div id="deviceListContainer">
+                    <p class="empty-state">No devices connected</p>
+                </div>
+            </aside>
+
+            <!-- Control Panel -->
+            <main class="control-panel">
+                <div id="noDeviceSelected" class="empty-state-main">
+                    <h2>Select a device to begin</h2>
+                    <p>Choose a device from the list to start monitoring</p>
+                </div>
+
+                <div id="deviceControls" style="display: none;">
+                    <div class="control-header">
+                        <h2 id="selectedDeviceName">Device Name</h2>
+                        <button id="disconnectBtn" class="btn btn-danger">Disconnect</button>
+                    </div>
+
+                    <div class="control-tabs">
+                        <button class="tab-btn active" data-tab="screen">Screen</button>
+                        <button class="tab-btn" data-tab="audio">Audio</button>
+                        <button class="tab-btn" data-tab="info">Device Info</button>
+                    </div>
+
+                    <!-- Screen Tab -->
+                    <div id="screenTab" class="tab-content active">
+                        <div class="video-container">
+                            <video id="remoteVideo" autoplay playsinline></video>
+                            <div class="video-overlay">
+                                <div id="connectionStatus">Establishing connection...</div>
+                            </div>
+                        </div>
+                        <div class="screen-controls">
+                            <button id="startScreenBtn" class="btn btn-primary">
+                                📱 Request Screen Share
+                            </button>
+                            <button id="stopScreenBtn" class="btn btn-danger" style="display: none;">
+                                ⏹️ Stop Stream
+                            </button>
+                            <button id="screenshotBtn" class="btn btn-secondary" style="display: none;">
+                                📸 Screenshot
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Audio Tab -->
+                    <div id="audioTab" class="tab-content">
+                        <div class="audio-container">
+                            <audio id="remoteAudio" autoplay></audio>
+                            <div class="audio-visualizer">
+                                <canvas id="audioVisualizer" width="600" height="200"></canvas>
+                            </div>
+                            <div class="audio-controls">
+                                <button id="startAudioBtn" class="btn btn-primary">
+                                    🎤 Start Audio Monitor
+                                </button>
+                                <button id="stopAudioBtn" class="btn btn-danger" style="display: none;">
+                                    ⏹️ Stop Audio
+                                </button>
+                                <button id="recordBtn" class="btn btn-secondary" style="display: none;">
+                                    ⏺️ Record
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Device Info Tab -->
+                    <div id="infoTab" class="tab-content">
+                        <div class="device-info">
+                            <h3>Device Information</h3>
+                            <div id="deviceInfoContent">
+                                <p>Loading device information...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

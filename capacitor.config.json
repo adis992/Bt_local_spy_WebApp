@@ -1,0 +1,19 @@
+{
+  "appId": "com.btlocal.devicemonitor",
+  "appName": "Device Monitor",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "allowNavigation": [
+      "192.168.*.*",
+      "10.*.*.*",
+      "172.16.*.*"
+    ]
+  },
+  "ios": {
+    "backgroundColor": "#667eea",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false,
+    "contentInset": "automatic"
+  }
+}
